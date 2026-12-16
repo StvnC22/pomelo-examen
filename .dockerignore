@@ -1,0 +1,12 @@
+.git
+.github
+.vercel
+node_modules
+dist
+.env*
+*.log
+.data
+*.local
+*.sqlite*
+supabase/.temp
+supabase/.branches
