@@ -140,3 +140,4 @@ input[type=color] { padding:3px }
   #stats strong { font-size:16px }
   #proyectos>.line,article>.line { flex-wrap:wrap }
 }
+.budget-balance { margin-top:4px; font-weight:600 }
