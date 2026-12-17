@@ -52,3 +52,26 @@ jobs:
         run: vercel deploy --prebuilt --prod --yes --meta "examCommit=$GITHUB_SHA"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+  contenedor:
+    name: Docker y persistencia en Supabase
+    needs: verificar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: docker version
+      - run: docker build --tag pomelo:examen .
+      - run: docker image ls pomelo
+      - name: Iniciar en el runner
+        run: docker run -d --name pomelo-examen -e SUPABASE_URL -e SUPABASE_PUBLISHABLE_KEY -p 127.0.0.1:3001:3000 pomelo:examen
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      - run: docker ps --filter name=pomelo-examen
+      - run: node scripts/verificar-contenedor.mjs
